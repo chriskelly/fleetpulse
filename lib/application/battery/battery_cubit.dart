@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../models/battery.dart';
+import 'battery_repository.dart';
 
 class BatteryState {
   final Battery battery;
@@ -15,7 +16,8 @@ class BatteryState {
 }
 
 class BatteryCubit extends Cubit<BatteryState> {
-  BatteryCubit() : super(const BatteryState(battery: demoBattery));
+  BatteryCubit({required BatteryRepository repository})
+      : super(BatteryState(battery: repository.loadInitialBattery()));
 
   void updateHealth(double value) {
     emit(

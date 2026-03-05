@@ -85,14 +85,3 @@ class Battery {
     return remaining / milesPerYear;
   }
 }
-
-/// Example battery instance used to seed the static UI.
-const demoBattery = Battery(
-  healthPercent: 92,
-  avgPayloadWeightTons: 18,
-  temperatureC: 24,
-  dailyMiles: 220,
-  capacityKWh: 550,
-  baseEfficiencyKWhPerMile: 2.1,
-  desiredMinRangeMiles: 200,
-);

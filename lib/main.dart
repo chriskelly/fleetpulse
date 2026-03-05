@@ -2,19 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'application/battery/battery_cubit.dart';
+import 'application/battery/battery_repository.dart';
 import 'presentation/battery_dashboard_screen/battery_dashboard_screen.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const FleetPulse());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class FleetPulse extends StatelessWidget {
+  const FleetPulse({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => BatteryCubit(),
+      create: (_) => BatteryCubit(repository: MockBatteryRepository()),
       child: MaterialApp(
         title: 'FleetPulse Battery Manager',
         debugShowCheckedModeBanner: false,
@@ -27,4 +28,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-
