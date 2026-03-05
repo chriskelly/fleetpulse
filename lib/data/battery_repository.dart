@@ -2,13 +2,14 @@ import '../models/battery.dart';
 
 /// Abstraction for retrieving battery data.
 abstract class BatteryRepository {
-  Battery loadInitialBattery();
+  Future<Battery> loadInitialBattery();
 }
 
-/// Mock implementation that returns hard-coded demo data.
+/// Mock implementation that returns hard-coded demo data after a delay.
 class MockBatteryRepository implements BatteryRepository {
   @override
-  Battery loadInitialBattery() {
+  Future<Battery> loadInitialBattery() async {
+    await Future<void>.delayed(const Duration(seconds: 1));
     return const Battery(
       healthPercent: 92,
       avgPayloadWeightTons: 18,
@@ -20,4 +21,3 @@ class MockBatteryRepository implements BatteryRepository {
     );
   }
 }
-

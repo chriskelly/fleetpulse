@@ -12,9 +12,7 @@ class BatteryDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('FleetPulse - Battery Overview'),
-      ),
+      appBar: AppBar(title: const Text('FleetPulse - Battery Overview')),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Center(
@@ -22,18 +20,39 @@ class BatteryDashboardScreen extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 1400),
             child: BlocBuilder<BatteryCubit, BatteryState>(
               builder: (context, state) {
-                final Battery battery = state.battery;
+                if (state.isLoading) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
+
+                if (state.hasError || state.battery == null) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          state.errorMessage ?? 'Failed to load battery data.',
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                        const SizedBox(height: 12),
+                        ElevatedButton(
+                          onPressed: () =>
+                              context.read<BatteryCubit>().loadInitialBattery(),
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                final Battery battery = state.battery!;
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: InputPanels(battery: battery),
-                    ),
+                    Expanded(child: InputPanels(battery: battery)),
                     const SizedBox(width: 32),
-                    SizedBox(
-                      width: 360,
-                      child: ResultsCard(battery: battery),
-                    ),
+                    SizedBox(width: 360, child: ResultsCard(battery: battery)),
                   ],
                 );
               },
@@ -44,4 +63,3 @@ class BatteryDashboardScreen extends StatelessWidget {
     );
   }
 }
-
