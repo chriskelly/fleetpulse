@@ -42,13 +42,16 @@ class Battery {
 
   /// Current estimated range in miles (dummy placeholder for now).
   double get estimatedRangeMiles {
-    // Simple placeholder formula using capacity and efficiency.
+    // Simple placeholder formula using capacity, efficiency, health, and payload.
     if (baseEfficiencyKWhPerMile <= 0) {
       return 0;
     }
     final baseRange = capacityKWh / baseEfficiencyKWhPerMile;
     final healthFactor = healthPercent.clamp(0, 100) / 100.0;
-    return baseRange * healthFactor;
+    // Heavier typical payloads reduce effective range.
+    final payloadFactor =
+        (1 - (avgPayloadWeightTons / 40.0) * 0.3).clamp(0.7, 1.0);
+    return baseRange * healthFactor * payloadFactor;
   }
 
   /// High-level status string e.g. "Green: Safe", "Yellow: Near threshold".
@@ -65,13 +68,16 @@ class Battery {
 
   /// Remaining useful miles (dummy placeholder).
   double get remainingUsefulMiles {
-    // Placeholder: function of health, temperature, and a nominal 200k miles design life.
+    // Placeholder: function of health, temperature, payload, and a nominal 200k miles design life.
     const designLifeMiles = 200000.0;
     final healthFactor = healthPercent.clamp(0, 100) / 100.0;
     // Simple static temperature factor: batteries far from 25°C degrade faster.
     final tempDelta = (temperatureC - 25).abs();
     final tempFactor = (1 - tempDelta * 0.01).clamp(0.7, 1.0);
-    return designLifeMiles * healthFactor * tempFactor;
+    // Heavier payloads reduce remaining life.
+    final payloadFactor =
+        (1 - (avgPayloadWeightTons / 40.0) * 0.3).clamp(0.7, 1.0);
+    return designLifeMiles * healthFactor * tempFactor * payloadFactor;
   }
 
   /// Estimated years remaining (dummy placeholder).
