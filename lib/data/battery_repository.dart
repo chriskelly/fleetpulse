@@ -1,4 +1,4 @@
-import '../../models/battery.dart';
+import '../models/battery.dart';
 
 /// Abstraction for retrieving battery data.
 abstract class BatteryRepository {

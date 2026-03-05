@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'application/battery/battery_cubit.dart';
-import 'application/battery/battery_repository.dart';
+import 'data/battery_repository.dart';
 import 'presentation/battery_dashboard_screen/battery_dashboard_screen.dart';
 
 void main() {

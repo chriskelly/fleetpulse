@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../models/battery.dart';
-import 'battery_repository.dart';
+import '../../data/battery_repository.dart';
 
 class BatteryState {
   final Battery battery;
