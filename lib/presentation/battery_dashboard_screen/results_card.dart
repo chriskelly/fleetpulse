@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/battery.dart';
+import '../shared/battery_status_style.dart';
 
 class ResultsCard extends StatelessWidget {
   const ResultsCard({
@@ -15,11 +16,12 @@ class ResultsCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     final range = battery.estimatedRangeMiles;
-    final status = battery.statusLabel;
+    final status = battery.status;
+    final statusLabel = battery.statusLabel;
     final remainingMiles = battery.remainingUsefulMiles;
     final yearsRemaining = battery.estimatedYearsRemaining;
 
-    final statusColor = _statusColorForLabel(status);
+    final statusColor = batteryStatusColor(status);
 
     return Card(
       elevation: 3,
@@ -29,6 +31,13 @@ class ResultsCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
+            Text(
+              battery.label,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 4),
             Text(
               'Estimated Range',
               style: theme.textTheme.titleMedium,
@@ -54,7 +63,7 @@ class ResultsCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  status,
+                  statusLabel,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -113,17 +122,5 @@ class ResultsCard extends StatelessWidget {
     );
   }
 
-  Color _statusColorForLabel(String status) {
-    if (status.startsWith('Green')) {
-      return Colors.green;
-    }
-    if (status.startsWith('Yellow')) {
-      return Colors.amber;
-    }
-    if (status.startsWith('Red')) {
-      return Colors.red;
-    }
-    return Colors.grey;
-  }
 }
 

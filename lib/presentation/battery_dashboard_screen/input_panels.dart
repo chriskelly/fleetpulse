@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../application/battery/battery_cubit.dart';
+import '../../application/fleet/fleet_cubit.dart';
 import '../../models/battery.dart';
 
 class InputPanels extends StatelessWidget {
@@ -41,7 +41,7 @@ class InputPanels extends StatelessWidget {
   }
 
   Widget _buildOperatingConditionsCard(BuildContext context, ThemeData theme) {
-    final cubit = context.read<BatteryCubit>();
+    final cubit = context.read<FleetCubit>();
 
     return Card(
       elevation: 2,
@@ -64,7 +64,7 @@ class InputPanels extends StatelessWidget {
               min: 0,
               max: 100,
               divisions: 20,
-              onChanged: cubit.updateHealth,
+              onChanged: (value) => cubit.updateHealth(battery.id, value),
             ),
             const SizedBox(height: 12),
             _buildLabeledSlider(
@@ -74,7 +74,7 @@ class InputPanels extends StatelessWidget {
               min: 0,
               max: 40,
               divisions: 40,
-              onChanged: cubit.updateAvgPayloadTons,
+              onChanged: (value) => cubit.updateAvgPayloadTons(battery.id, value),
             ),
             const SizedBox(height: 12),
             _buildLabeledSlider(
@@ -84,7 +84,7 @@ class InputPanels extends StatelessWidget {
               min: -20,
               max: 50,
               divisions: 70,
-              onChanged: cubit.updateTemperatureC,
+              onChanged: (value) => cubit.updateTemperatureC(battery.id, value),
             ),
             const SizedBox(height: 12),
             _buildLabeledSlider(
@@ -94,7 +94,7 @@ class InputPanels extends StatelessWidget {
               min: 0,
               max: 500,
               divisions: 50,
-              onChanged: cubit.updateDailyMiles,
+              onChanged: (value) => cubit.updateDailyMiles(battery.id, value),
             ),
           ],
         ),
@@ -137,7 +137,7 @@ class InputPanels extends StatelessWidget {
   }
 
   Widget _buildBatterySpecsCard(BuildContext context, ThemeData theme) {
-    final cubit = context.read<BatteryCubit>();
+    final cubit = context.read<FleetCubit>();
 
     return Card(
       elevation: 2,
@@ -159,7 +159,7 @@ class InputPanels extends StatelessWidget {
               suffixText: 'kWh',
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: false),
-              onChanged: cubit.updateCapacityKWhFromText,
+              onChanged: (value) => cubit.updateCapacityKWhFromText(battery.id, value),
             ),
             const SizedBox(height: 12),
             _buildLabeledTextField(
@@ -168,7 +168,7 @@ class InputPanels extends StatelessWidget {
               suffixText: 'kWh / mile',
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              onChanged: cubit.updateBaseEfficiencyFromText,
+              onChanged: (value) => cubit.updateBaseEfficiencyFromText(battery.id, value),
             ),
             const SizedBox(height: 12),
             _buildLabeledTextField(
@@ -177,7 +177,8 @@ class InputPanels extends StatelessWidget {
               suffixText: 'miles',
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: false),
-              onChanged: cubit.updateDesiredMinRangeFromText,
+              onChanged: (value) =>
+                  cubit.updateDesiredMinRangeFromText(battery.id, value),
             ),
           ],
         ),
