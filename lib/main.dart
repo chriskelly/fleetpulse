@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'application/battery/battery_cubit.dart';
 import 'presentation/battery_dashboard_screen/battery_dashboard_screen.dart';
 
 void main() {
@@ -11,14 +13,17 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'FleetPulse Battery Manager',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-        useMaterial3: true,
+    return BlocProvider(
+      create: (_) => BatteryCubit(),
+      child: MaterialApp(
+        title: 'FleetPulse Battery Manager',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+          useMaterial3: true,
+        ),
+        home: const BatteryDashboardScreen(),
       ),
-      home: const BatteryDashboardScreen(),
     );
   }
 }

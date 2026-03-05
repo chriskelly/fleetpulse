@@ -1,34 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../application/battery/battery_cubit.dart';
+import '../../models/battery.dart';
 
 class InputPanels extends StatelessWidget {
   const InputPanels({
     super.key,
-    required this.health,
-    required this.avgPayloadTons,
-    required this.temperatureC,
-    required this.dailyMiles,
-    required this.capacityController,
-    required this.efficiencyController,
-    required this.desiredRangeController,
-    required this.onHealthChanged,
-    required this.onAvgPayloadChanged,
-    required this.onTemperatureChanged,
-    required this.onDailyMilesChanged,
+    required this.battery,
   });
 
-  final double health;
-  final double avgPayloadTons;
-  final double temperatureC;
-  final double dailyMiles;
-
-  final TextEditingController capacityController;
-  final TextEditingController efficiencyController;
-  final TextEditingController desiredRangeController;
-
-  final ValueChanged<double> onHealthChanged;
-  final ValueChanged<double> onAvgPayloadChanged;
-  final ValueChanged<double> onTemperatureChanged;
-  final ValueChanged<double> onDailyMilesChanged;
+  final Battery battery;
 
   @override
   Widget build(BuildContext context) {
@@ -50,15 +32,17 @@ class InputPanels extends StatelessWidget {
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 24),
-          _buildOperatingConditionsCard(theme),
+          _buildOperatingConditionsCard(context, theme),
           const SizedBox(height: 24),
-          _buildBatterySpecsCard(theme),
+          _buildBatterySpecsCard(context, theme),
         ],
       ),
     );
   }
 
-  Widget _buildOperatingConditionsCard(ThemeData theme) {
+  Widget _buildOperatingConditionsCard(BuildContext context, ThemeData theme) {
+    final cubit = context.read<BatteryCubit>();
+
     return Card(
       elevation: 2,
       child: Padding(
@@ -76,41 +60,41 @@ class InputPanels extends StatelessWidget {
             _buildLabeledSlider(
               label: 'Current battery health',
               unit: '%',
-              value: health,
+              value: battery.healthPercent,
               min: 0,
               max: 100,
               divisions: 20,
-              onChanged: onHealthChanged,
+              onChanged: cubit.updateHealth,
             ),
             const SizedBox(height: 12),
             _buildLabeledSlider(
               label: 'Average payload weight',
               unit: 'tons',
-              value: avgPayloadTons,
+              value: battery.avgPayloadWeightTons,
               min: 0,
               max: 40,
               divisions: 40,
-              onChanged: onAvgPayloadChanged,
+              onChanged: cubit.updateAvgPayloadTons,
             ),
             const SizedBox(height: 12),
             _buildLabeledSlider(
               label: 'Temperature',
               unit: '°C',
-              value: temperatureC,
+              value: battery.temperatureC,
               min: -20,
               max: 50,
               divisions: 70,
-              onChanged: onTemperatureChanged,
+              onChanged: cubit.updateTemperatureC,
             ),
             const SizedBox(height: 12),
             _buildLabeledSlider(
               label: 'Typical daily miles',
               unit: 'mi/day',
-              value: dailyMiles,
+              value: battery.dailyMiles,
               min: 0,
               max: 500,
               divisions: 50,
-              onChanged: onDailyMilesChanged,
+              onChanged: cubit.updateDailyMiles,
             ),
           ],
         ),
@@ -152,7 +136,9 @@ class InputPanels extends StatelessWidget {
     );
   }
 
-  Widget _buildBatterySpecsCard(ThemeData theme) {
+  Widget _buildBatterySpecsCard(BuildContext context, ThemeData theme) {
+    final cubit = context.read<BatteryCubit>();
+
     return Card(
       elevation: 2,
       child: Padding(
@@ -169,26 +155,29 @@ class InputPanels extends StatelessWidget {
             const SizedBox(height: 16),
             _buildLabeledTextField(
               label: 'Battery capacity',
-              controller: capacityController,
+              initialValue: battery.capacityKWh.toStringAsFixed(0),
               suffixText: 'kWh',
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: false),
+              onChanged: cubit.updateCapacityKWhFromText,
             ),
             const SizedBox(height: 12),
             _buildLabeledTextField(
               label: 'Base efficiency',
-              controller: efficiencyController,
+              initialValue: battery.baseEfficiencyKWhPerMile.toStringAsFixed(2),
               suffixText: 'kWh / mile',
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
+              onChanged: cubit.updateBaseEfficiencyFromText,
             ),
             const SizedBox(height: 12),
             _buildLabeledTextField(
               label: 'Desired minimum acceptable range',
-              controller: desiredRangeController,
+              initialValue: battery.desiredMinRangeMiles.toStringAsFixed(0),
               suffixText: 'miles',
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: false),
+              onChanged: cubit.updateDesiredMinRangeFromText,
             ),
           ],
         ),
@@ -198,8 +187,9 @@ class InputPanels extends StatelessWidget {
 
   Widget _buildLabeledTextField({
     required String label,
-    required TextEditingController controller,
+    required String initialValue,
     required String suffixText,
+    required ValueChanged<String> onChanged,
     TextInputType? keyboardType,
   }) {
     return Column(
@@ -207,17 +197,19 @@ class InputPanels extends StatelessWidget {
       children: [
         Text(label),
         const SizedBox(height: 4),
-        TextField(
-          controller: controller,
+        TextFormField(
+          initialValue: initialValue,
           keyboardType: keyboardType,
           decoration: InputDecoration(
             isDense: true,
             border: const OutlineInputBorder(),
             suffixText: suffixText,
           ),
+          onChanged: onChanged,
         ),
       ],
     );
   }
 }
+
 

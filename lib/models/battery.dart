@@ -18,6 +18,28 @@ class Battery {
     required this.desiredMinRangeMiles,
   });
 
+  Battery copyWith({
+    double? healthPercent,
+    double? avgPayloadWeightTons,
+    double? temperatureC,
+    double? dailyMiles,
+    double? capacityKWh,
+    double? baseEfficiencyKWhPerMile,
+    double? desiredMinRangeMiles,
+  }) {
+    return Battery(
+      healthPercent: healthPercent ?? this.healthPercent,
+      avgPayloadWeightTons: avgPayloadWeightTons ?? this.avgPayloadWeightTons,
+      temperatureC: temperatureC ?? this.temperatureC,
+      dailyMiles: dailyMiles ?? this.dailyMiles,
+      capacityKWh: capacityKWh ?? this.capacityKWh,
+      baseEfficiencyKWhPerMile:
+          baseEfficiencyKWhPerMile ?? this.baseEfficiencyKWhPerMile,
+      desiredMinRangeMiles:
+          desiredMinRangeMiles ?? this.desiredMinRangeMiles,
+    );
+  }
+
   /// Current estimated range in miles (dummy placeholder for now).
   double get estimatedRangeMiles {
     // Simple placeholder formula using capacity and efficiency.
@@ -43,16 +65,19 @@ class Battery {
 
   /// Remaining useful miles (dummy placeholder).
   double get remainingUsefulMiles {
-    // Placeholder: assume a simple function of health and a nominal 200k miles design life.
+    // Placeholder: function of health, temperature, and a nominal 200k miles design life.
     const designLifeMiles = 200000.0;
     final healthFactor = healthPercent.clamp(0, 100) / 100.0;
-    return designLifeMiles * healthFactor;
+    // Simple static temperature factor: batteries far from 25°C degrade faster.
+    final tempDelta = (temperatureC - 25).abs();
+    final tempFactor = (1 - tempDelta * 0.01).clamp(0.7, 1.0);
+    return designLifeMiles * healthFactor * tempFactor;
   }
 
   /// Estimated years remaining (dummy placeholder).
   double get estimatedYearsRemaining {
-    // Placeholder: assume 40,000 miles per year average utilization.
-    const milesPerYear = 40000.0;
+    // Use typical daily miles to approximate annual utilization.
+    final milesPerYear = dailyMiles * 365;
     final remaining = remainingUsefulMiles;
     if (milesPerYear <= 0) {
       return 0;
