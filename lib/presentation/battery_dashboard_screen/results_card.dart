@@ -79,7 +79,7 @@ class ResultsCard extends StatelessWidget {
             Text(
               'Results are illustrative only and based on placeholder assumptions.',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
+                color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.7),
               ),
             ),
           ],
